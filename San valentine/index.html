@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>San Valentino 2026</title>
+  <style>
+    body {
+      margin: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #fffafa;
+      font-family: 'Georgia', serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      scroll-behavior: smooth;
+    }
+
+    /* MAGIC BACKGROUND */
+    #magic-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.05) 0%, rgba(255, 250, 250, 0) 80%);
+    }
+
+    #magic-overlay.active {
+      opacity: 1;
+    }
+
+    .heart {
+      position: absolute;
+      color: #ffccd5;
+      animation: fall linear infinite;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .xixa-shine {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      background: #FFD700;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #FFD700, 0 0 20px #FFF, 0 0 5px #FFA500;
+      pointer-events: none;
+      z-index: 9999;
+      animation: shine-fly 1.5s forwards ease-out;
+    }
+
+    @keyframes shine-fly {
+      0% {
+        transform: scale(1) translate(0, 0);
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 1;
+        filter: brightness(1.5);
+      }
+
+      /* Twinkle mid-air */
+      100% {
+        transform: scale(0) translate(var(--mx), var(--my));
+        opacity: 0;
+      }
+    }
+
+    nav {
+      background-color: #ffccd5;
+      display: flex;
+      justify-content: center;
+      padding: 15px;
+      z-index: 1000;
+      position: sticky;
+      top: 0;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #d63384;
+      font-weight: bold;
+      margin: 0 20px;
+      padding: 10px 20px;
+      border-radius: 25px;
+      transition: 0.4s;
+    }
+
+    nav a:hover {
+      background: #d63384;
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* BIG BIRDS */
+    .bird-container {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .bird-img {
+      width: 250px;
+      transition: 0.5s;
+      filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+    }
+
+    .bird-container:hover .bird-img {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 30px #FFD700);
+    }
+
+    .container {
+      display: flex;
+      justify-content: space-evenly;
+      align-items: center;
+      min-height: 85vh;
+      padding: 0 50px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .header-group {
+      text-align: center;
+      z-index: 5;
+      max-width: 300px;
+    }
+
+    h1 {
+      color: #FFD700;
+      font-size: 2.5rem;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .book {
+      position: relative;
+      width: 350px;
+      height: 450px;
+      transform-style: preserve-3d;
+      z-index: 10;
+      transition: filter 0.3s;
+    }
+
+    .page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transform-origin: left;
+      transform-style: preserve-3d;
+      transition: transform 1.2s cubic-bezier(.645, .045, .355, 1);
+      cursor: pointer;
+    }
+
+    #p1 {
+      z-index: 3;
+    }
+
+    #p2 {
+      z-index: 2;
+    }
+
+    #p3 {
+      z-index: 1;
+    }
+
+    .flipped {
+      transform: rotateY(-160deg);
+    }
+
+    .flipped#p1 {
+      z-index: 1;
+    }
+
+    .flipped#p2 {
+      z-index: 2;
+    }
+
+    .flipped#p3 {
+      z-index: 3;
+    }
+
+    .front,
+    .back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+      border-radius: 5px 15px 15px 5px;
+      box-shadow: inset 3px 0px 20px rgba(0, 0, 0, 0.1), 5px 10px 20px rgba(0, 0, 0, 0.1);
+      background: white;
+      text-align: center;
+    }
+
+    .back {
+      background: #fff0f3;
+      transform: rotateY(180deg);
+      border-left: 2px solid #ffccd5;
+    }
+
+    .card-container {
+      perspective: 1500px;
+      width: 350px;
+      height: 450px;
+    }
+
+    .card-flip {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transform-origin: left;
+
+    }
+
+    .card-flip.open {
+      transform: rotateY(-160deg);
+    }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-front {
+
+      color: #d63384;
+      border: 5px solid white;
+      z-index: 2;
+    }
+
+    .card-back {
+      background: #ffffff;
+      transform: rotateY(180deg);
+      border: 2px solid #ffccd5;
+      padding: 20px;
+      z-index: 1;
+    }
+
+    .card-content {
+      text-align: center;
+    }
+
+
+    .card-container:hover .card-front {
+      box-shadow: 0 0 25px #FFD700;
+    }
+
+    .gift-section {
+      background-color: #fffafa;
+      text-align: center;
+      padding: 60px 0;
+      z-index: 5;
+      position: relative;
+    }
+
+    .shop-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+      padding: 20px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(255, 215, 0, 0.4);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(5px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .heading-pink-bg {
+      background-color: #ffccd5;
+      width: 100%;
+      padding: 20px 0;
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .heading-pink-bg h2 {
+      margin: 0;
+      color: rgb(20, 12, 95);
+    }
+
+    .message-box {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 400px;
+      border: 2px solid #ffccd5;
+    }
+
+    @media (max-width: 1100px) {
+      .container {
+        flex-direction: column;
+        gap: 40px;
+      }
+
+      .bird-img {
+        width: 180px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .shop-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="magic-overlay"></div>
+
+  <nav>
+    <a href="#" onclick="resetBook()">Casa</a>
+    <a href="#gift">Regali</a>
+    <a href="#biglietto-auguri">Biglietto</a>
+  </nav>
+
+  <main class="container">
+
+    <div class="bird-container">
+      <img
+        src="c:\Users\user\Desktop\San valentine\167647395-beautiful-vector-illustration-with-hand-drawn-birds-japanese-flowers-tree-spring-wallpaper-removebg-preview.png"
+        class="bird-img">
+    </div>
+    <div class="header-group">
+      <h1>San Valentino</h1>
+      <p class="sub-quote">"Non ami qualcuno per il suo aspetto... ma perché canta una canzone che solo tu puoi
+        sentire."</p>
+    </div>
+    <div class="bird-container">
+      <img src="c:\Users\user\Desktop\San valentine\images-removebg-preview.png" class="bird-img">
+    </div>
+    <div class="book" id="book-anchor" onmousedown="triggerShine(event)">
+      <div class="page" id="p1" onclick="togglePage(this)">
+        <div class="front"><img src="noi.png" style="max-width:90%">
+          <p>Tocca per aprire...</p>
+        </div>
+        <div class="back"><img src="c:\Users\user\Desktop\San valentine\teddybear.png" style="max-width:85%">
+          <p>"Sei la mia fine e il mio inizio."</p>
+        </div>
+      </div>
+      <div class="page" id="p2" onclick="togglePage(this)">
+        <div class="front"><img src="c:\Users\user\Desktop\San valentine\couple.png" style="width:150px">
+          <p>"Il tuo cuore lo porto con me."</p>
+        </div>
+        <div class="back"><img src="c:\Users\user\Desktop\San valentine\heart ballons.png" style="width:150px">
+          <p>"Amare è essere due in uno."</p>
+        </div>
+      </div>
+      <div class="page" id="p3" onclick="togglePage(this)">
+        <div class="front"><img src="c:\Users\user\Desktop\San valentine\teddy.png" style="width:150px">
+          <p>"Ti amo immensamente."</p>
+        </div>
+        <div class="back">
+          <p><b>Buon San Valentino ❤️</b></p><img src="c:\Users\user\Desktop\San valentine\wedding.png"
+            style="max-width:80%"><br><button
+            style="background:#d63384; color:white; border:none; border-radius:10px; padding: 5px 15px; cursor:pointer;"
+            onclick="event.stopPropagation(); resetBook()">Chiudi</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="gift" class="gift-section">
+    <h2 style="background-color: lightpink;padding:15px;color:rgb(20, 12, 95)">Regala qualcosa alla tua dolce metà
+    </h2>
+    <div class="shop-container">
+      <div class="card" onclick="showMsg('Rose', 'Belle come te.')"><img
+          src="c:\Users\user\Desktop\San valentine\34035495-bouquet-de-rose-rose-bouquet-vecteur-illustration-l-amour-fleur-floral-bouquet-enveloppe-dans-cadeau-papier-cadeau-pour-special-jour-comme-anniversaire-valentin-jour-aux-femmes-jour-fete-des-.png"
+          style="width:140px">
+        <h3>Rose</h3>
+      </div>
+      <div class="card" onclick="showMsg('Anelli', 'Simbolo del nostro amore eterno.')"><img
+          src="c:\Users\user\Desktop\San valentine\images__1_-removebg-preview.png" style="width:140px">
+        <h3>Anelli</h3>
+      </div>
+      <div class="card" onclick="showMsg('Pandora', 'Un charm per ogni nostro ricordo.')"><img
+          src="c:\Users\user\Desktop\San valentine\Screenshot_2026-02-13_073302-removebg-preview.png"
+          style="width:140px">
+        <h3>Pandora</h3>
+      </div>
+      <div class="card" onclick="showMsg('Matrioska', 'Sei un mondo di sorprese.')"><img
+          src="c:\Users\user\Desktop\San valentine\Screenshot_2026-02-13_073925-removebg-preview.png"
+          style="width:140px">
+        <h3>Matrioska</h3>
+      </div>
+      <div class="card" onclick="showMsg('Fai da te', 'Insieme è meglio.')"><img
+          src="c:\Users\user\Desktop\San valentine\Screenshot_2026-02-13_074257-removebg-preview.png"
+          style="width:140px">
+        <h3>Fai da te</h3>
+      </div>
+      <div class="card" onclick="showMsg('Silver', 'Brilli di luce propria.')"><img
+          src="c:\Users\user\Desktop\San valentine\Screenshot_2026-02-13_072806-removebg-preview.png"
+          style="width:140px">
+        <h3>Silver</h3>
+      </div>
+      <div class="card" onclick="showMsg('Oro', 'Preziosa come il nostro tempo.')"><img
+          src="c:\Users\user\Desktop\San valentine\Screenshot_2026-02-13_072338-removebg-preview.png"
+          style="width:140px">
+        <h3>Oro</h3>
+      </div>
+      <div class="card" onclick="showMsg('Teddy', 'Un abbraccio morbido.')"><img
+          src="c:\Users\user\Desktop\San valentine\teddy-8244017_1280-removebg-preview.png" style="width:140px">
+        <h3>Teddy</h3>
+      </div>
+    </div>
+  </section>
+
+  <div id="msgOverlay" class="overlay" onclick="closeMsg()">
+    <div class="message-box" onclick="event.stopPropagation()">
+      <h2 id="msgTitle" style="color:#d63384"></h2>
+      <p id="msgText"></p>
+      <button
+        style="background:#d63384; color:white; border:none; padding:10px 20px; border-radius:15px; cursor:pointer;"
+        onclick="closeMsg()">Chiudi ❤️</button>
+    </div>
+  </div>
+  <section id="biglietto-auguri"
+    style=" background: #fffafa; display: flex; flex-direction: column; align-items: center;">
+    <div class="heading-pink-bg">
+      <h2 id="biglietto-auguri">Il Tuo Biglietto Speciale</h2>
+    </div>
+
+
+    <div class="card-container">
+      <div class="card-flip" onclick="this.classList.toggle('open')">
+
+        <div class="card-front">
+          <div class="card-content">
+            <h2 style="margin:0;">Per Te...</h2>
+            <img src="c:\Users\user\Desktop\San valentine\608a0843c8559e39a11fd8581b1e0908-removebg-preview.png"
+              style="width:150px;height:150px;">
+            <p>Clicca per aprire</p>
+            <span style="font-size: 3rem;">💌</span>
+          </div>
+        </div>
+
+
+        <div class="card-back">
+          <div class="card-content">
+
+            <h3 style="color: #d63384;">Buon San Valentino!</h3>
+            <p style="font-style: italic; line-height: 1.6; color: #444;">
+              "A life lived in love will never be dull."
+            </p>
+            <span style="font-size: 2rem;">❤️❤️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    const overlay = document.getElementById('magic-overlay');
+    let heartInterval;
+
+    function togglePage(page) {
+      page.classList.toggle('flipped');
+      checkOverlay();
+    }
+
+    function checkOverlay() {
+      const open = document.querySelectorAll('.page.flipped').length;
+      if (open > 0) {
+        overlay.classList.add('active');
+        if (!heartInterval) heartInterval = setInterval(createHeart, 300);
+      } else {
+        overlay.classList.remove('active');
+        clearInterval(heartInterval);
+        heartInterval = null;
+      }
+    }
+
+    function resetBook() {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('flipped'));
+      checkOverlay();
+    }
+
+    function triggerShine(e) {
+      for (let i = 0; i < 50; i++) {
+        const shine = document.createElement('div');
+        shine.className = 'xixa-shine';
+        shine.style.left = e.clientX + 'px';
+        shine.style.top = e.clientY + 'px';
+        shine.style.setProperty('--mx', (Math.random() * 800 - 400) + 'px');
+        shine.style.setProperty('--my', (Math.random() * 800 - 400) + 'px');
+        document.body.appendChild(shine);
+        setTimeout(() => shine.remove(), 1500);
+      }
+    }
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart'; heart.innerHTML = '❤️';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+      overlay.appendChild(heart);
+      setTimeout(() => heart.remove(), 4000);
+    }
+
+    function showMsg(title, text) {
+      document.getElementById('msgTitle').innerText = title;
+      document.getElementById('msgText').innerText = text;
+      document.getElementById('msgOverlay').style.display = 'flex';
+    }
+    function closeMsg() { document.getElementById('msgOverlay').style.display = 'none'; }
+  </script>
+</body>
+
+</html>
